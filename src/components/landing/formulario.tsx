@@ -4,13 +4,20 @@ import { useActionState } from "react";
 import { enviarLeadLanding, type EstadoLanding } from "@/app/actions/leads-landing";
 import { marcarLeadEnviado } from "@/lib/analytics";
 import { readTracking, UTM_KEYS } from "@/lib/utm";
+import { formatarCnpj, formatarCpf, somenteDigitos } from "@/lib/documento";
 import s from "./landing.module.css";
 
 const inicial: EstadoLanding = {};
 
+const UFS = ["AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO"];
+
+/** Até 11 números formata como CPF; daí em diante, como CNPJ. */
+const formatarDocumento = (v: string) => (somenteDigitos(v).length <= 11 ? formatarCpf(v) : formatarCnpj(v));
+
 /**
- * Formulário das landing pages, igual ao do Wix: Nome Completo, Seu E-mail*, WhatsApp e
- * "Continuar". Os três campos são obrigatórios (como lá). Ao enviar vai para a página de
+ * Formulário das landing pages, no desenho do Wix: Nome Completo, Seu E-mail*, WhatsApp,
+ * CPF ou CNPJ, cidade e UF, e "Continuar". Todos obrigatórios (o documento e a cidade
+ * desde 01/12/2026, como nos outros formulários do site). Ao enviar vai para a página de
  * obrigado da coleção, que tem o botão do catálogo.
  */
 export function FormularioLanding({ colecao }: { colecao: "verao" | "inverno" }) {
@@ -107,6 +114,86 @@ export function FormularioLanding({ colecao }: { colecao: "verao" | "inverno" })
           </p>
         )}
       </div>
+
+      <div className={s.grupo}>
+        <label htmlFor="lp-doc" className={`${s.rotulo} ${s.mont}`}>
+          CPF ou CNPJ
+        </label>
+        <input
+          id="lp-doc"
+          name="document"
+          type="text"
+          required
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={18}
+          placeholder="Só os números"
+          defaultValue={v.document}
+          onChange={(ev) => {
+            ev.currentTarget.value = formatarDocumento(ev.currentTarget.value);
+          }}
+          className={s.campo}
+          aria-invalid={e.document ? true : undefined}
+          aria-describedby={e.document ? "lp-doc-erro" : undefined}
+        />
+        {e.document && (
+          <p id="lp-doc-erro" className={s.erroCampo}>
+            {e.document}
+          </p>
+        )}
+      </div>
+
+      <div className={`${s.grupo} ${s.linha}`}>
+        <div className={s.linhaCidade}>
+          <label htmlFor="lp-cidade" className={`${s.rotulo} ${s.mont}`}>
+            Cidade
+          </label>
+          <input
+            id="lp-cidade"
+            name="city"
+            type="text"
+            required
+            autoComplete="address-level2"
+            placeholder="Sua cidade"
+            defaultValue={v.city}
+            className={s.campo}
+            aria-invalid={e.city ? true : undefined}
+            aria-describedby={e.city ? "lp-cidade-erro" : undefined}
+          />
+        </div>
+        <div className={s.linhaUf}>
+          <label htmlFor="lp-uf" className={`${s.rotulo} ${s.mont}`}>
+            UF
+          </label>
+          {/* key: depois de um erro o React limpa o formulário; o select só volta para a UF
+              escolhida se nascer de novo com ela como padrão. */}
+          <select
+            key={`uf-${v.state ?? ""}`}
+            id="lp-uf"
+            name="state"
+            required
+            autoComplete="address-level1"
+            defaultValue={v.state ?? ""}
+            className={s.campo}
+            aria-invalid={e.state ? true : undefined}
+            aria-describedby={e.state ? "lp-uf-erro" : undefined}
+          >
+            <option value="" disabled>
+              UF
+            </option>
+            {UFS.map((uf) => (
+              <option key={uf} value={uf}>
+                {uf}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {(e.city || e.state) && (
+        <p id={e.city ? "lp-cidade-erro" : "lp-uf-erro"} className={s.erroCampo}>
+          {e.city ?? e.state}
+        </p>
+      )}
 
       <button type="submit" className={s.enviar} disabled={enviando}>
         {enviando ? "Enviando..." : "Continuar"}

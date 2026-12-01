@@ -361,6 +361,27 @@
   color: #df3131;
 }
 
+/* Cidade e UF lado a lado: a cidade ocupa o que sobra da largura do campo. */
+.linha {
+  display: flex;
+  gap: calc(10 * var(--u));
+  width: calc(250 * var(--u));
+}
+
+.linhaCidade {
+  flex: 1;
+  min-width: 0;
+}
+
+.linhaUf {
+  flex: none;
+  width: calc(78 * var(--u));
+}
+
+.linha .campo {
+  width: 100%;
+}
+
 .grupo + .grupo {
   margin-top: calc(20 * var(--u));
 }
@@ -836,6 +857,15 @@
 
   .rotulo + .campo {
     margin-top: 10px;
+  }
+
+  .linha {
+    gap: 12px;
+    width: 300px;
+  }
+
+  .linhaUf {
+    width: 90px;
   }
 
   .erroCampo {
