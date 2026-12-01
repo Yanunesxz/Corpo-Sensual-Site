@@ -4,7 +4,9 @@
  *
  * Ficam FORA do site: sem menu, sem rodapé do site, fora do sitemap e com noindex,
  * como no Wix. Servem aos anúncios e links que já apontam para esses endereços.
- * Textos copiados letra por letra, inclusive "veráteis" e "custo-beneficio".
+ * Os textos vieram do Wix; em 01/12/2026 as condições (pedido mínimo, parcelamento e
+ * frete grátis) passaram a seguir o site, "consulte as condições", e os erros de
+ * digitação do Wix foram corrigidos.
  *
  * As medidas (px no desktop, unidades de 1/320 da tela no celular) vêm da página do
  * Wix: onde verão e inverno diferem, o valor fica aqui; o resto está no CSS.
@@ -65,12 +67,15 @@ export type DadosLanding = {
     texto: string;
     fotos: { src: string; alt: string; foco: string }[];
   };
-  formulario: { titulo: string; investimento: string };
+  formulario: { titulo: string };
   sobre: string;
   rodape: Rodape;
   /** Medidas que mudam entre as duas páginas (CSS custom properties). */
   medidas: Record<string, string>;
 };
+
+/** Ano do "© ... Todos os direitos reservados": o da publicação do site. */
+const DIREITOS = `© ${new Date().getFullYear()} Todos os direitos reservados`;
 
 const RODAPE_LINHAS = ["CORPO SENSUAL LTDA - CNPJ 07.564.390/0001-71", "Rua São Geraldo, 190 Dornelas - Muriaé MG"];
 
@@ -82,7 +87,7 @@ export const LANDING: Record<ColecaoLanding, DadosLanding> = {
     corTexto: "#e6f5fe",
     capa: {
       titulo: "A nova coleção de verão já está disponível",
-      texto: "Baixe o catálogo e confira as novidades da primavera/ verão 2027",
+      texto: "Baixe o catálogo e confira as novidades da Primavera/Verão 2027",
       nota: "Venda exclusiva no atacado para lojas e revendedoras.",
       foto: "/images/lp/verao/capa.jpg",
       alt: "Modelo de regata rosa com fones de ouvido, coleção Delícias de Verão",
@@ -91,7 +96,7 @@ export const LANDING: Record<ColecaoLanding, DadosLanding> = {
     apresentacao: {
       titulo: "Delícias de Verão",
       texto:
-        "Entre pausas gostosas ao ar livre e pequenos momentos do dia a dia, a nova coleção traduz as delícias da estação em peças leves, confortáveis e veráteis para viver o verão com naturalidade.",
+        "Entre pausas gostosas ao ar livre e pequenos momentos do dia a dia, a nova coleção traduz as delícias da estação em peças leves, confortáveis e versáteis para viver o verão com naturalidade.",
     },
     galeria: {
       titulo: "Pijamas para cada momento do dia",
@@ -108,12 +113,12 @@ export const LANDING: Record<ColecaoLanding, DadosLanding> = {
         { src: "/images/lp/verao/galeria-7.jpg", alt: "Pijama curto da coleção Delícias de Verão", foco: "57% 36%" },
       ],
     },
-    formulario: { titulo: "Baixe o novo catálogo!", investimento: "Investimento mínimo de R$ 600,00" },
+    formulario: { titulo: "Baixe o novo catálogo!" },
     sobre:
-      "Mais de 25 anos de história dedicadas ao bem estar, confeccionando conforto e estilo, combinados a tecidos de boa qualidade, e modelagem moderna com excelente custo-beneficio.",
+      "Mais de 25 anos de história dedicados ao bem-estar, confeccionando conforto e estilo, combinados a tecidos de boa qualidade e modelagem moderna, com excelente custo-benefício.",
     rodape: {
       linhas: RODAPE_LINHAS,
-      direita: { texto: "© 2024 Todos os direitos reservados", href: WHATS_AGENCIA, sublinhado: false },
+      direita: { texto: DIREITOS, href: WHATS_AGENCIA, sublinhado: false },
     },
     medidas: {
       // Desktop (px)
@@ -145,10 +150,9 @@ export const LANDING: Record<ColecaoLanding, DadosLanding> = {
     corClara: "#fdfdfd",
     corTexto: "#fafafa",
     capa: {
-      titulo: "Nova Coleção Outono/ Inverno",
-      texto: "Confira os lançamentos da nova\ncoleção outono/ inverno 2026.",
-      nota: "Venda exclusiva para lojas físicas com CNPJ ativo.",
-      notaSublinhado: "CNPJ",
+      titulo: "Nova Coleção Outono/Inverno",
+      texto: "Confira os lançamentos da nova\ncoleção Outono/Inverno 2026.",
+      nota: "Venda exclusiva no atacado para lojas e revendedoras.",
       foto: "/images/lp/inverno/capa.jpg",
       alt: "Mãe e filha com pijama listrado de corações e laço branco no cabelo, coleção Entrelaços",
     },
@@ -168,12 +172,12 @@ export const LANDING: Record<ColecaoLanding, DadosLanding> = {
         foco: "50% 50%",
       })),
     },
-    formulario: { titulo: "Receba acesso a nova coleção", investimento: "Investimento mínimo de R$ 1.200,00" },
+    formulario: { titulo: "Receba acesso à nova coleção" },
     sobre:
-      "Confeccionamos conforto e estilo, combinados a tecidos de boa qualidade, modelagem moderna e atemporal com excelente custo-beneficio. Já são mais de 25 anos de história dedicadas ao bem-estar.",
+      "Confeccionamos conforto e estilo, combinados a tecidos de boa qualidade, modelagem moderna e atemporal, com excelente custo-benefício. Já são mais de 25 anos de história dedicados ao bem-estar.",
     rodape: {
       linhas: RODAPE_LINHAS,
-      direitosEmbaixo: { texto: "© 2024 Todos os direitos reservados", href: WHATS_SITE_CS },
+      direitosEmbaixo: { texto: DIREITOS, href: WHATS_SITE_CS },
       direita: { antes: "Desenvolvido por ", texto: "Sessu", href: WHATS_AGENCIA, sublinhado: true },
     },
     medidas: {

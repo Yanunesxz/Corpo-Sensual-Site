@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { LANDING, type ColecaoLanding } from "@/lib/content/landing-colecoes";
+import { site } from "@/lib/site";
 import { FaixaLanding } from "./faixa";
 import { FormularioLanding } from "./formulario";
 import { GaleriaLanding } from "./galeria";
@@ -16,6 +17,7 @@ import s from "./landing.module.css";
  */
 export function PaginaColecaoLanding({ colecao }: { colecao: ColecaoLanding }) {
   const d = LANDING[colecao];
+  const c = site.commercial;
   const estilo = {
     ...d.medidas,
     "--clara": d.corClara,
@@ -71,20 +73,21 @@ export function PaginaColecaoLanding({ colecao }: { colecao: ColecaoLanding }) {
         <div className={s.w}>
           <h2 className={`${s.titulo} ${s.formTitulo}`}>{d.formulario.titulo}</h2>
           <ul className={`${s.lista} ${s.mont}`}>
+            {/* As mesmas condições do site (lib/site.ts): nada de valor mínimo nem de frete com valor. */}
             <li>
               <IconeInvestimento className={s.icone} />
-              <p>{d.formulario.investimento}</p>
+              <p>{c.wholesale}, direto da fábrica</p>
             </li>
             <li>
               <IconeParcelamento className={s.icone} />
-              <p>Parcelamento até 6x s/ Juros no cartão</p>
+              <p>{c.payment}: consulte as condições</p>
             </li>
             <li>
               <IconeFrete className={s.icone} />
-              <p>Frete Grátis a partir R$ 1.200,00</p>
+              <p>{c.freeShipping}</p>
             </li>
           </ul>
-          <p className={`${s.helv} ${s.condicoes}`}>*Consulte as condições de frete grátis para sua região.</p>
+          <p className={`${s.helv} ${s.condicoes}`}>*Consulte as condições de pagamento e de frete com a sua vendedora.</p>
           <FormularioLanding colecao={colecao} />
         </div>
       </section>

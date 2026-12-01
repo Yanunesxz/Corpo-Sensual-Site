@@ -5,10 +5,13 @@ import { z } from "zod";
 import { getSupabase } from "@/lib/supabase/client";
 import { enviarLeadParaCrm } from "@/lib/crm";
 import type { LeadInsert, LeadRow } from "@/lib/types";
+import { cnpjValido, cpfValido, somenteDigitos } from "@/lib/documento";
 
 /**
  * Formulário das landing pages de coleção (/colecao-verao e /colecao-inverno), cópias
- * das páginas do Wix: só nome, e-mail e WhatsApp, os três obrigatórios como lá.
+ * das páginas do Wix: nome, e-mail e WhatsApp, como lá, mais CPF ou CNPJ e cidade/UF
+ * (01/12/2026), como os outros formulários do site. Todos obrigatórios. O documento
+ * deixa o CRM reconhecer quem já é cliente; a cidade e a UF escolhem o representante.
  *
  * Vai para o mesmo destino dos outros formulários do site: CRM primeiro, depois a cópia
  * na tabela `leads` do Supabase, com origem "colecao". A mensagem diz de qual landing
@@ -16,6 +19,15 @@ import type { LeadInsert, LeadRow } from "@/lib/types";
  */
 
 const opcional = (max: number) => z.string().trim().max(max).optional().default("");
+
+/** As 27 UFs, as mesmas do formulário (arquivo "use server" não exporta constantes). */
+const UFS_LANDING = [
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
+  "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+];
+
+type Campo = "name" | "email" | "whatsapp" | "document" | "city" | "state";
+const CAMPOS: Campo[] = ["name", "email", "whatsapp", "document", "city", "state"];
 
 const schema = z.object({
   colecao: z.enum(["verao", "inverno"]),
@@ -25,6 +37,21 @@ const schema = z.object({
     .string()
     .transform((v) => v.replace(/\D/g, ""))
     .refine((v) => v.length >= 10 && v.length <= 13, "Informe o WhatsApp com DDD."),
+  // Um campo só: 11 números é CPF, 14 é CNPJ. Vale o dígito verificador, como no site.
+  document: z
+    .string()
+    .transform(somenteDigitos)
+    .superRefine((v, ctx) => {
+      if (v.length === 0) ctx.addIssue({ code: "custom", message: "Informe o CPF ou o CNPJ." });
+      else if (v.length === 11 ? !cpfValido(v) : v.length === 14 ? !cnpjValido(v) : true)
+        ctx.addIssue({ code: "custom", message: v.length === 11 ? "CPF inválido. Confira os números." : v.length === 14 ? "CNPJ inválido. Confira os números." : "Confira: o CPF tem 11 números e o CNPJ, 14." });
+    }),
+  city: z.string().trim().min(2, "Informe a cidade.").max(120),
+  state: z
+    .string()
+    .trim()
+    .transform((v) => v.toUpperCase())
+    .refine((v) => UFS_LANDING.includes(v), "Informe a UF."),
   page_url: opcional(600),
   referrer: opcional(600),
   utm_source: opcional(200),
@@ -36,8 +63,8 @@ const schema = z.object({
 
 export type EstadoLanding = {
   erro?: string;
-  erros?: Partial<Record<"name" | "email" | "whatsapp", string>>;
-  valores?: Partial<Record<"name" | "email" | "whatsapp", string>>;
+  erros?: Partial<Record<Campo, string>>;
+  valores?: Partial<Record<Campo, string>>;
 };
 
 const MENSAGEM: Record<"verao" | "inverno", string> = {
@@ -53,18 +80,14 @@ export async function enviarLeadLanding(_prev: EstadoLanding, formData: FormData
   // Campo-isca: robô preenche. Finge sucesso e descarta.
   if (formData.get("website")) redirect(obrigado);
 
-  const valores = {
-    name: String(formData.get("name") ?? ""),
-    email: String(formData.get("email") ?? ""),
-    whatsapp: String(formData.get("whatsapp") ?? ""),
-  };
+  const valores = Object.fromEntries(CAMPOS.map((k) => [k, String(formData.get(k) ?? "")])) as Record<Campo, string>;
 
   const lido = schema.safeParse(Object.fromEntries(formData));
   if (!lido.success) {
     const erros: EstadoLanding["erros"] = {};
     for (const issue of lido.error.issues) {
       const campo = issue.path[0];
-      if ((campo === "name" || campo === "email" || campo === "whatsapp") && !erros[campo]) erros[campo] = issue.message;
+      if (CAMPOS.includes(campo as Campo) && !erros[campo as Campo]) erros[campo as Campo] = issue.message;
     }
     return { erros, valores };
   }
@@ -74,11 +97,11 @@ export async function enviarLeadLanding(_prev: EstadoLanding, formData: FormData
     name: d.name,
     email: d.email.toLowerCase(),
     whatsapp: d.whatsapp,
-    has_cnpj: false,
-    document: null,
+    has_cnpj: d.document.length === 14,
+    document: d.document,
     company: null,
-    city: null,
-    state: null,
+    city: d.city,
+    state: d.state,
     message: MENSAGEM[d.colecao],
     source: "colecao",
     page_url: vazioVira(d.page_url),
@@ -91,7 +114,7 @@ export async function enviarLeadLanding(_prev: EstadoLanding, formData: FormData
   };
 
   const crm = await enviarLeadParaCrm(row);
-  // A landing não pede CNPJ/CPF, então o CRM não tem como travar cliente aqui. Fica por tipo.
+  // Com o CPF ou CNPJ, o CRM reconhece quem já é cliente (como nos outros formulários).
   if (crm.status === "ja-cliente") redirect("/ja-e-cliente");
   if (crm.status === "pendente") console.warn("[leads-landing] CRM pendente:", crm.erro);
 
