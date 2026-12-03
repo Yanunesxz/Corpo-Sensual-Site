@@ -1,6 +1,8 @@
 // Só o servidor importa este módulo (a página /links). A chave é a pública do CRM,
 // mas fica sem NEXT_PUBLIC para não entrar no JavaScript do navegador à toa.
 
+import { equipe, linkWhatsApp } from "@/lib/site";
+
 /**
  * Links da página /links, lidos do CRM (CSP 360).
  *
@@ -36,13 +38,20 @@ const URL_HTTPS = /^https:\/\/[^\s/?#@]+\.[^\s/?#@]+([/?#]\S*)?$/;
 const TEXTO_MAXIMO = 80;
 
 /**
- * Caminhos do próprio site, para quando o CRM não responde ou ainda não tem link
- * ligado. Endereços relativos: abrem na mesma aba.
+ * Links fixos, para quando o CRM não responde ou ainda não tem link ligado. Os
+ * endereços relativos são páginas do site e abrem na mesma aba; o do SAC é o
+ * WhatsApp, com a mensagem já escrita (a mesma de /ajuda), e abre em outra.
  */
 export const LINKS_DE_RESERVA: LinkDaPagina[] = [
   { texto: "Receber o catálogo", url: "/catalogo", destaque: true },
   { texto: "Ver as coleções", url: "/colecoes", destaque: false },
   { texto: "Para lojistas", url: "/fabrica-de-pijamas", destaque: false },
+  {
+    texto: "SAC para lojistas",
+    url: linkWhatsApp(equipe.sac.numero, "Olá! Vim pelo site da Corpo Sensual e preciso de ajuda com um pedido."),
+    destaque: false,
+  },
+  { texto: "Seja um representante", url: "/seja-representante", destaque: false },
   { texto: "Falar com a gente", url: "/contato", destaque: false },
 ];
 
